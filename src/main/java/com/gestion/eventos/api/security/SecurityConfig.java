@@ -8,6 +8,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -19,6 +20,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @RequiredArgsConstructor
+// para proteger rutas ->
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
@@ -54,10 +57,6 @@ public class SecurityConfig {
                         auth
                                 // Permitir todo lo que esté en la ruta de autenticación (Login/Registro)
                                 .requestMatchers("/api/v1/auth/**").permitAll()
-
-                                // Permitir que CUALQUIERA vea los eventos (solo peticiones GET)
-                                // Pero para crear o borrar eventos, se necesitará token.
-                                .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
 
                                 // Bloqueo total para el resto de las rutas
                                 .anyRequest().authenticated()

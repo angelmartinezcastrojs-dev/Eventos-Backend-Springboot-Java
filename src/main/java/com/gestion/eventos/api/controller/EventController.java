@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -42,14 +43,13 @@ public class EventController {
      * Propósito: Recuperar la lista completa de eventos.
      */
     @GetMapping
-    public List<EventResponseDto> getAllEvents() {
-        // 1. El controlador llama al Service para obtener la lista de Entidades (Domain).
-        List<Event> events = eventService.findAll();
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<List<EventResponseDto>> getAllEvents() {
 
-        // 2. Se usa el Mapper para convertir las Entidades internas a DTOs de respuesta.
-        // Esto protege la estructura de la base de datos y solo envía lo necesario al cliente.
-        System.out.println(eventMapper.toEventResponseDtoList(events));
-        return eventMapper.toEventResponseDtoList(events);
+        List<Event> events = eventService.findAll();
+        List<EventResponseDto> responseDtos = eventMapper.toEventResponseDtoList(events);
+
+        return ResponseEntity.ok(responseDtos);
     }
 
     /**
@@ -58,6 +58,7 @@ public class EventController {
      * debe convertirse automáticamente en un objeto Java (EventRequestDto).
      */
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<EventResponseDto> createEvent(@Valid @RequestBody EventRequestDto requestDto){
         // 1. Traducir el DTO de entrada (lo que mandó el usuario) a una Entidad de JPA.
         Event eventToSave = eventMapper.toEntity(requestDto);
@@ -72,6 +73,7 @@ public class EventController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<EventResponseDto> getEventById(@PathVariable Long id) {
         Event event = eventService.findById(id);
         EventResponseDto responseDto = eventMapper.toResponseDto(event);
@@ -79,6 +81,7 @@ public class EventController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<EventResponseDto> updateEvent(@PathVariable Long id, @Valid @RequestBody EventRequestDto requestDto ){
 
         Event eventToUpdate = eventService.findById(id);
@@ -90,6 +93,7 @@ public class EventController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         eventService.deleteById(id);
         return ResponseEntity.noContent().build();
